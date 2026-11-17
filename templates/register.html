@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>NovaWork — Register</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            min-height: 100vh;
+            margin: 0;
+            color: #f5f0ff;
+            font-family: system-ui, sans-serif;
+            background:
+                radial-gradient(2px 2px at 20px 30px, #eee, transparent),
+                radial-gradient(1px 1px at 90px 40px, #fff, transparent),
+                radial-gradient(2px 2px at 200px 150px, #fff, transparent),
+                radial-gradient(1px 1px at 300px 200px, #fff, transparent),
+                radial-gradient(ellipse at 50% 25%, #34205b 0%, #1b1032 38%, #090611 100%);
+            background-size: 550px 350px, 600px 400px, 550px 400px, 520px 380px, 100% 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+        }
+        .form-container {
+            width: min(100%, 32rem);
+            padding: 2.5rem;
+            border: 1px solid rgba(200, 169, 255, .2);
+            border-radius: 1.5rem;
+            background: rgba(31, 20, 52, .85);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, .3);
+        }
+        .eyebrow { color: #c8a9ff; letter-spacing: .2em; text-transform: uppercase; font-size: .75rem; display: block; text-align: center; margin-bottom: .5rem; }
+        h2 { margin: 0 0 2rem; font-size: 2rem; text-align: center; }
+        form { display: flex; flex-direction: column; gap: 1.25rem; }
+        .field-group { display: flex; flex-direction: column; gap: .4rem; text-align: left; }
+        label { font-size: .85rem; color: #c8bed9; }
+        input {
+            width: 100%;
+            padding: .85rem 1rem;
+            border: 1px solid #6c548b;
+            border-radius: 999px;
+            background: rgba(25, 16, 43, .85);
+            color: inherit;
+            font: inherit;
+            outline: 0;
+        }
+        input:focus { border-color: #c8a9ff; outline: 2px solid #c8a9ff; }
+        button {
+            margin-top: 1rem;
+            padding: .9rem;
+            border: 0;
+            border-radius: 999px;
+            background: #ac7bea;
+            color: #160c25;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        button:hover { background: #c39af5; }
+        .error { color: #ffb8cb; margin: 0 0 1.25rem; }
+        .back-link { display: block; text-align: center; margin-top: 1.5rem; color: #c8a9ff; text-decoration: none; font-size: .9rem; }
+        .back-link:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+<div class="form-container">
+    <span class="eyebrow">Join the Universe</span>
+    <h2>Create Account</h2>
+    {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+    <form method="POST">
+        <div class="field-group">
+            <label for="username">Username</label>
+            <input id="username" type="text" name="username" value="{{ request.form.get('username', '') }}" autocomplete="username" required placeholder="Enter your username">
+        </div>
+        <div class="field-group">
+            <label for="password">Password</label>
+            <input id="password" type="password" name="password" autocomplete="new-password" required placeholder="Enter your password">
+        </div>
+        <button type="submit">Register</button>
+    </form>
+    <a href="{{ url_for('login') }}" class="back-link">Already have an account? Log in</a>
+    <a href="{{ url_for('index') }}" class="back-link">← Back to Home</a>
+</div>
+</body>
+</html>

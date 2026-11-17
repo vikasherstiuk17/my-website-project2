@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f0c1b">
+  <title>NovaWork — Find work that matters</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="job-catalog-senior">
+  <header class="main-navigation">
+    <a class="novawork-logo" href="{{ url_for('index') }}" aria-label="NovaWork home"><span class="brand-mark" aria-hidden="true"><svg class="brand-sparkle" viewBox="0 0 24 24" focusable="false"><path d="M12 2.5 14.6 9.4 21.5 12l-6.9 2.6L12 21.5l-2.6-6.9L2.5 12l6.9-2.6L12 2.5Z"></path></svg></span><span class="brand-name">NovaWork</span></a>
+    <nav class="navigation-links" aria-label="Main navigation">
+      <a class="navigation-item active" href="{{ url_for('index', view='all') }}" aria-current="page">Jobs<span class="active-indicator"></span></a>
+      <span class="navigation-label">Companies</span><span class="navigation-label">Salaries</span><a class="navigation-label" href="{{ url_for('profile') if session.get('user_id') else url_for('login') }}">My profile</a>
+    </nav>
+    <nav class="account-actions" aria-label="Account navigation">
+      <span class="language">EN <span>/</span> UA</span><span class="separator"></span>
+      {% if session.get('user_id') %}
+      <a href="{{ url_for('add_job') }}">Post a Job</a>
+      <span class="account-user"><span class="avatar">{{ session.get('username', '')[:2]|upper }}</span><span>{{ session.get('username') }}</span></span>
+      <a href="{{ url_for('logout') }}">Log out</a>
+      {% else %}
+      <a href="{{ url_for('login') }}">Log in</a><a href="{{ url_for('register') }}">Register</a>
+      {% endif %}
+    </nav>
+  </header>
+
+  <main class="catalog-content">
+    <div class="catalog-heading">
+      <div class="catalog-introduction"><h1>Smarter search. Your next role.</h1><p>Less noise. More opportunities that are right for you.</p></div>
+      <a class="reset-filters" href="{{ url_for('index', view='all') }}">Reset all filters</a>
+    </div>
+    <form id="job-search" class="catalog-search" action="{{ url_for('index') }}" method="get" role="search">
+      <input type="hidden" name="view" value="all">
+      <label class="keyword-input"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.5 4.5"></path></svg><input type="search" name="q" value="{{ query }}" aria-label="Job title, company or technology" placeholder="Job title, company or technology"></label>
+      <label class="location-selector"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M19 10.2c0 5-7 11-7 11s-7-6-7-11a7 7 0 1 1 14 0Z"></path><circle cx="12" cy="10" r="2.2"></circle></svg><input type="search" name="location" value="{{ request.args.get('location', '') }}" aria-label="City or country" placeholder="City or country"></label>
+      <button id="filters-toggle" class="filters-toggle" type="button" aria-controls="filters-panel" aria-expanded="true"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10m-7 6h4"></path><circle cx="8" cy="6" r="1.5"></circle><circle cx="15" cy="12" r="1.5"></circle><circle cx="11" cy="18" r="1.5"></circle></svg>Filters · <span id="active-filter-count">{{ active_filter_count }}</span></button>
+      <button class="button-label-wrapper" type="submit">Find jobs</button>
+    </form>
+
+    {% set selection = namespace(job=jobs[0] if jobs else none) %}
+    {% set requested_job = request.args.get('job', '') %}
+    {% for job in jobs %}{% if job.id|string == requested_job %}{% set selection.job = job %}{% endif %}{% endfor %}
+    <div class="search-layout">
+      <aside id="filters-panel" class="filters-panel" aria-labelledby="filters-title">
+        <div class="filters-heading"><h2 id="filters-title">Filters</h2><span class="active-filter-badge">{{ active_filter_count }} active</span></div>
+        <section class="filter-section salary-section" aria-labelledby="salary-filter-title">
+          <div class="filter-section-heading"><h3 id="salary-filter-title">Monthly salary</h3><span>USD · net</span></div>
+          <div class="salary-inputs">
+            <label class="salary-input">from <span><span aria-hidden="true">$</span><input form="job-search" id="min-salary-input" name="min_salary" type="number" min="0" max="999999999" step="1" value="{{ request.args.get('min_salary', '') }}" placeholder="0" aria-label="Minimum monthly salary"></span></label>
+            <label class="salary-input">to <span><span aria-hidden="true">$</span><input form="job-search" id="max-salary-input" name="max_salary" type="number" min="0" max="999999999" step="1" value="{{ request.args.get('max_salary', '') }}" placeholder="10,000+" aria-label="Maximum monthly salary"></span></label>
+          </div>
+          <div class="salary-range-controls" aria-label="Salary range slider, up to 10,000 USD">
+            <input id="min-salary-range" type="range" min="0" max="10000" step="100" value="{{ [request.args.get('min_salary', '0')|int, 10000]|min }}" aria-label="Adjust minimum salary">
+            <input id="max-salary-range" type="range" min="0" max="10000" step="100" value="{{ [request.args.get('max_salary', '10000')|int, 10000]|min }}" aria-label="Adjust maximum salary">
+          </div>
+          <div class="salary-range-labels"><span>$0</span><span>$10,000+</span></div>
+        </section>
+        <fieldset class="filter-section filter-group">
+          <legend><span>Tech stack</span><small>Match any selected</small></legend>
+          <div class="filter-chips">
+            {% for option in ['Python', 'Flask', 'Django', 'FastAPI', 'React', 'Node.js', 'TypeScript', 'AWS'] %}
+            <label class="filter-chip"><input form="job-search" type="checkbox" name="skill" value="{{ option }}"{% if option in selected_filters.skill %} checked{% endif %}><span>{{ option }}</span></label>
+            {% endfor %}
+          </div>
+        </fieldset>
+        <fieldset class="filter-section filter-group">
+          <legend><span>Experience</span></legend>
+          <div class="filter-chips">
+            {% for option in ['Entry', 'Junior', 'Mid-level', 'Senior'] %}
+            <label class="filter-chip"><input form="job-search" type="checkbox" name="experience" value="{{ option }}"{% if option in selected_filters.experience %} checked{% endif %}><span>{{ 'Middle' if option == 'Mid-level' else option }}</span></label>
+            {% endfor %}
+          </div>
+        </fieldset>
+        <fieldset class="filter-section filter-group workplace-group">
+          <legend><span>Workplace type</span></legend>
+          <div class="filter-checks">
+            {% for option in ['Remote', 'Hybrid', 'Office'] %}
+            <label class="filter-check"><input form="job-search" type="checkbox" name="workplace" value="{{ option }}"{% if option in selected_filters.workplace %} checked{% endif %}><span>{{ option }}</span></label>
+            {% endfor %}
+          </div>
+        </fieldset>
+        <label class="disclosed-salary"><input form="job-search" type="checkbox" name="salary_disclosed" value="1"{% if request.args.get('salary_disclosed') == '1' %} checked{% endif %}><span>Only jobs with disclosed salaries</span></label>
+        <section class="filter-section compact-filter-section">
+          <label for="schedule-filter">Work schedule</label>
+          <select form="job-search" id="schedule-filter" name="schedule"><option value="">Any schedule</option>{% for option in ['Full-time', 'Part-time', 'Contract', 'Internship'] %}<option value="{{ option }}"{% if request.args.get('schedule') == option %} selected{% endif %}>{{ option }}</option>{% endfor %}</select>
+        </section>
+        <section class="filter-section compact-filter-section">
+          <label for="date-filter">Date posted</label>
+          <select form="job-search" id="date-filter" name="date"><option value="">Any time</option><option value="24h"{% if request.args.get('date') == '24h' %} selected{% endif %}>Past 24 hours</option><option value="7d"{% if request.args.get('date') == '7d' %} selected{% endif %}>Past week</option><option value="30d"{% if request.args.get('date') == '30d' %} selected{% endif %}>Past month</option></select>
+        </section>
+        <button form="job-search" class="button-label-wrapper apply-filters-button" type="submit">Apply filters</button>
+      </aside>
+    <div class="split-catalog">
+      <section class="scrollable-job-list" aria-label="Job results">
+        <div class="list-heading"><span>{{ jobs|length }} {{ 'job' if jobs|length == 1 else 'jobs' }}</span></div>
+        {% for job in jobs %}
+        <article class="job-card{% if selection.job.id == job.id %} selected{% endif %}">
+          <a class="catalog-job-link" href="{{ url_for('index', **dict(request.args.to_dict(flat=False), view='all', job=job.id)) }}"{% if selection.job.id == job.id %} aria-current="true"{% endif %}>
+            <div class="company-row"><div class="company-mark" aria-hidden="true"><span>{{ job.company[:1]|upper }}</span>{% if job.logo_url %}<img src="{{ job.logo_url }}" alt="" onerror="this.remove()">{% endif %}</div><div class="company-information"><strong>{{ job.company }}</strong><span>{{ job.location }}</span></div></div>
+            <div class="role-information"><h2 class="role-title">{{ job.title }}</h2><span>{{ job.job_type }}</span></div>
+            <p class="listing-meta">{{ job.location }}{% if job.workplace %} · {{ job.workplace }}{% endif %}{% if job.schedule %} · {{ job.schedule }}{% endif %}{% if job.experience %} · {{ job.experience }}{% endif %}</p>
+            {% if job.salary_min is not none or job.salary_max is not none %}<p class="listing-salary">{% if job.salary_min is not none %}${{ job.salary_min }}{% else %}Up to{% endif %}{% if job.salary_max is not none %}{% if job.salary_min is not none %} –{% endif %} ${{ job.salary_max }}{% endif %} / month</p>{% endif %}
+            <div class="job-tags">{% for skill in job.skills.split(',') %}{% if skill.strip() %}<span class="tag">{{ skill.strip() }}</span>{% endif %}{% endfor %}</div>
+          </a>
+          {% if session.get('user_id') %}
+          <form class="save-job-control" action="{{ url_for('unsave_job' if job.id in saved_job_ids else 'save_job', job_id=job.id) }}" method="post">
+            <input type="hidden" name="next" value="{{ request.full_path }}">
+            <button class="save-job-button{% if job.id in saved_job_ids %} is-saved{% endif %}" type="submit" aria-label="{% if job.id in saved_job_ids %}Remove {{ job.title }} from saved jobs{% else %}Save {{ job.title }}{% endif %}" title="{% if job.id in saved_job_ids %}Remove from saved jobs{% else %}Save job{% endif %}">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4V4.5Z"></path></svg>
+            </button>
+          </form>
+          {% else %}
+          <a class="save-job-button" href="{{ url_for('login') }}" aria-label="Log in to save {{ job.title }}" title="Log in to save job"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4V4.5Z"></path></svg></a>
+          {% endif %}
+        </article>
+        {% else %}
+        <p class="empty">No listings match your search. Try changing your filters.</p>
+        {% endfor %}
+      </section>
+
+      <section class="selected-job-detail" aria-label="Selected job details">
+        {% if selection.job %}
+        {% set job = selection.job %}
+        <div class="detail-company"><div class="company-monogram-wrapper" aria-hidden="true"><span>{{ job.company[:1]|upper }}</span>{% if job.logo_url %}<img src="{{ job.logo_url }}" alt="" onerror="this.remove()">{% endif %}</div><div class="company-identity"><strong>{{ job.company }}</strong><span>{{ job.location }}</span></div></div>
+        <div class="job-title-and"><h2>{{ job.title }}</h2><div class="detail-tags"><span class="tag">{{ job.location }}</span><span class="tag">{{ job.job_type }}</span>{% if job.workplace %}<span class="tag">{{ job.workplace }}</span>{% endif %}{% if job.schedule %}<span class="tag">{{ job.schedule }}</span>{% endif %}{% if job.experience %}<span class="tag">{{ job.experience }}</span>{% endif %}</div></div>
+        {% if job.salary_min is not none or job.salary_max is not none %}<p class="listing-salary">{% if job.salary_min is not none %}${{ job.salary_min }}{% else %}Up to{% endif %}{% if job.salary_max is not none %}{% if job.salary_min is not none %} –{% endif %} ${{ job.salary_max }}{% endif %} / month</p>{% endif %}
+        {% if job.created_at %}<p class="listing-meta">Posted {{ job.created_at[:10] }}</p>{% endif %}
+        <label class="share-link">Share this job<input readonly aria-label="Shareable job link" value="{{ url_for('job_link', job_id=job.id, _external=True) }}" onclick="this.select()"></label>
+        <div class="divider"></div>
+        <div class="job-description"><div><h3>About the role</h3><p>{{ job.title }} at {{ job.company }} · {{ job.location }} · {{ job.job_type }}</p><h3>Skills</h3><div class="job-tags">{% for skill in job.skills.split(',') %}{% if skill.strip() %}<span class="tag">{{ skill.strip() }}</span>{% endif %}{% endfor %}</div></div></div>
+        {% else %}
+        <p class="empty">Job details will appear here when listings are available.</p>
+        {% endif %}
+      </section>
+    </div>
+    </div>
+  </main>
+  <footer class="page-footer"><p>© 2026 NovaWork · Work that moves you forward.</p><div class="footer-links"><span>Support</span><span>Privacy</span><span>Made in Ukraine ↗</span></div></footer>
+</div>
+<script src="{{ url_for('static', filename='catalog-filters.js') }}" defer></script>
+</body>
+</html>

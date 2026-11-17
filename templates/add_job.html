@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#10091e">
+    <title>NovaWork — Post a Job</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            min-height: 100vh;
+            margin: 0;
+            color: #f5f0ff;
+            font-family: system-ui, sans-serif;
+            background:
+                    radial-gradient(2px 2px at 20px 30px, #eee, rgba(0,0,0,0)),
+                    radial-gradient(2px 2px at 40px 70px, rgba(255,255,255,0.8), rgba(0,0,0,0)),
+                    radial-gradient(1px 1px at 90px 40px, #fff, rgba(0,0,0,0)),
+                    radial-gradient(2px 2px at 130px 80px, rgba(255,255,255,0.9), rgba(0,0,0,0)),
+                    radial-gradient(1.5px 1.5px at 160px 120px, #ddd, rgba(0,0,0,0)),
+                    radial-gradient(2px 2px at 200px 150px, #fff, rgba(0,0,0,0)),
+                    radial-gradient(2px 2px at 250px 50px, rgba(255,255,255,0.7), rgba(0,0,0,0)),
+                    radial-gradient(1px 1px at 300px 200px, #fff, rgba(0,0,0,0)),
+                    radial-gradient(2.5px 2.5px at 350px 100px, #eee, rgba(0,0,0,0)),
+                    radial-gradient(2px 2px at 400px 250px, rgba(255,255,255,0.8), rgba(0,0,0,0)),
+                    radial-gradient(ellipse at 50% 25%, #34205b 0%, #1b1032 38%, #090611 100%);
+            background-repeat: repeat;
+            background-size: 550px 350px, 450px 300px, 600px 400px, 500px 350px, 400px 300px, 550px 400px, 480px 320px, 520px 380px, 460px 310px, 580px 390px, 100% 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+        }
+        .form-container {
+            width: min(100%, 36rem);
+            padding: 2.5rem;
+            border: 1px solid rgba(200, 169, 255, .2);
+            border-radius: 1.5rem;
+            background: rgba(31, 20, 52, .85);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, .3);
+        }
+        .eyebrow { color: #c8a9ff; letter-spacing: .2em; text-transform: uppercase; font-size: .75rem; display: block; text-align: center; margin-bottom: .5rem; }
+        h2 { margin: 0 0 2rem; font-size: 2rem; text-align: center; letter-spacing: -.03em; }
+        form { display: flex; flex-direction: column; gap: 1.25rem; }
+        .field-group { display: flex; flex-direction: column; gap: .4rem; text-align: left; }
+        label { font-size: .85rem; color: #c8bed9; }
+        input, select {
+            width: 100%;
+            padding: .85rem 1rem;
+            border: 1px solid #6c548b;
+            border-radius: 999px;
+            background: rgba(25, 16, 43, .85);
+            color: inherit;
+            font: inherit;
+            outline: 0;
+        }
+        input::placeholder { color: #a99cbb; }
+        input:focus { border-color: #c8a9ff; outline: 2px solid #c8a9ff; outline-offset: 2px; }
+        button {
+            margin-top: 1rem;
+            padding: .9rem;
+            border: 0;
+            border-radius: 999px;
+            background: #ac7bea;
+            color: #160c25;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        button:hover { background: #c39af5; }
+        .error { color: #ffb8cb; margin: 0 0 1.25rem; }
+        .back-link { display: block; text-align: center; margin-top: 1.5rem; color: #c8a9ff; text-decoration: none; font-size: .9rem; }
+        .back-link:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+<div class="form-container">
+    <span class="eyebrow">New Opportunity</span>
+    <h2>Post a Job</h2>
+    {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+    <form method="POST">
+        <div class="field-group">
+            <label for="title">Job Title</label>
+            <input id="title" type="text" name="title" value="{{ request.form.get('title', '') }}" required placeholder="e.g. Senior Frontend Developer">
+        </div>
+        <div class="field-group">
+            <label for="company">Company</label>
+            <input id="company" type="text" name="company" value="{{ request.form.get('company', '') }}" required placeholder="e.g. Orbit Studio">
+        </div>
+        <div class="field-group">
+            <label for="logo_url">Company logo URL (optional)</label>
+            <input id="logo_url" type="url" name="logo_url" value="{{ request.form.get('logo_url', '') }}" maxlength="2048" placeholder="https://example.com/logo.png">
+        </div>
+        <div class="field-group">
+            <label for="location">Location</label>
+            <input id="location" type="text" name="location" value="{{ request.form.get('location', '') }}" required placeholder="e.g. Remote / New York">
+        </div>
+        <div class="field-group">
+            <label for="job_type">Job Type</label>
+            <input id="job_type" type="text" name="job_type" value="{{ request.form.get('job_type', '') }}" required placeholder="e.g. Full-time">
+        </div>
+        <div class="field-group">
+            <label for="skills">Skills</label>
+            <input id="skills" type="text" name="skills" value="{{ request.form.get('skills', '') }}" required placeholder="e.g. React · JavaScript · CSS">
+        </div>
+        <div class="field-group">
+            <label for="workplace">Workplace type (optional)</label>
+            <select id="workplace" name="workplace"><option value="">Choose workplace type</option>{% for option in ['Remote', 'Hybrid', 'Office'] %}<option value="{{ option }}"{% if request.form.get('workplace') == option %} selected{% endif %}>{{ option }}</option>{% endfor %}</select>
+        </div>
+        <div class="field-group">
+            <label for="schedule">Schedule (optional)</label>
+            <select id="schedule" name="schedule"><option value="">Choose schedule</option>{% for option in ['Full-time', 'Part-time', 'Contract', 'Internship'] %}<option value="{{ option }}"{% if request.form.get('schedule') == option %} selected{% endif %}>{{ option }}</option>{% endfor %}</select>
+        </div>
+        <div class="field-group">
+            <label for="experience">Experience (optional)</label>
+            <select id="experience" name="experience"><option value="">Choose experience level</option>{% for option in ['Entry', 'Junior', 'Mid-level', 'Senior'] %}<option value="{{ option }}"{% if request.form.get('experience') == option %} selected{% endif %}>{{ option }}</option>{% endfor %}</select>
+        </div>
+        <div class="field-group">
+            <label for="salary_min">Minimum monthly salary in USD (optional)</label>
+            <input id="salary_min" name="salary_min" type="number" min="0" max="999999999" step="1" value="{{ request.form.get('salary_min', '') }}">
+        </div>
+        <div class="field-group">
+            <label for="salary_max">Maximum monthly salary in USD (optional)</label>
+            <input id="salary_max" name="salary_max" type="number" min="0" max="999999999" step="1" value="{{ request.form.get('salary_max', '') }}">
+        </div>
+        <button type="submit">Publish Job</button>
+    </form>
+    <a href="{{ url_for('index') }}" class="back-link">← Back to Home</a>
+</div>
+</body>
+</html>
