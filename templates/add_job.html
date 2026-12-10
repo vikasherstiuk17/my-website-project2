@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{ language }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#10091e">
-    <title>NovaWork — Post a Job</title>
+    <title>{{ _('NovaWork — Post a Job') }}</title>
     <style>
         * { box-sizing: border-box; }
         body {
@@ -44,18 +44,19 @@
         form { display: flex; flex-direction: column; gap: 1.25rem; }
         .field-group { display: flex; flex-direction: column; gap: .4rem; text-align: left; }
         label { font-size: .85rem; color: #c8bed9; }
-        input, select {
+        input, select, textarea {
             width: 100%;
             padding: .85rem 1rem;
             border: 1px solid #6c548b;
-            border-radius: 999px;
+            border-radius: 12px;
             background: rgba(25, 16, 43, .85);
             color: inherit;
             font: inherit;
             outline: 0;
         }
+        input, select { border-radius: 999px; }
         input::placeholder { color: #a99cbb; }
-        input:focus { border-color: #c8a9ff; outline: 2px solid #c8a9ff; outline-offset: 2px; }
+        input:focus, select:focus, textarea:focus { border-color: #c8a9ff; outline: 2px solid #c8a9ff; outline-offset: 2px; }
         button {
             margin-top: 1rem;
             padding: .9rem;
@@ -71,61 +72,74 @@
         .error { color: #ffb8cb; margin: 0 0 1.25rem; }
         .back-link { display: block; text-align: center; margin-top: 1.5rem; color: #c8a9ff; text-decoration: none; font-size: .9rem; }
         .back-link:hover { text-decoration: underline; }
+        .language-switch { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 2px; width: fit-content; margin: 0 auto 1.5rem; padding: 3px; border: 1px solid #6c548b; border-radius: 999px; background: rgba(25, 16, 43, .85); }
+        .language-switch button { min-width: 38px; margin: 0; padding: .45rem .7rem; border: 0; border-radius: 999px; background: transparent; color: #c8bed9; font-size: .8rem; }
+        .language-switch button[aria-pressed="true"] { background: #ac7bea; color: #160c25; }
     </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
-<body>
-<div class="form-container">
-    <span class="eyebrow">New Opportunity</span>
-    <h2>Post a Job</h2>
-    {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
-    <form method="POST">
+<body class="auth-body">
+<div class="auth-page">
+    {% include '_site_header.html' %}
+    <main class="auth-content auth-content-wide">
+    <div class="form-container">
+    <span class="eyebrow">{{ _('New Opportunity') }}</span>
+    <h2>{{ _('Edit job listing') if editing else _('Post a Job') }}</h2>
+    {% if error %}<p class="error" role="alert">{{ _(error) }}</p>{% endif %}
+    <form data-preserve-scroll method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="field-group">
-            <label for="title">Job Title</label>
-            <input id="title" type="text" name="title" value="{{ request.form.get('title', '') }}" required placeholder="e.g. Senior Frontend Developer">
+            <label for="title">{{ _('Job Title') }}</label>
+            <input id="title" type="text" name="title" value="{{ request.form.get('title', job.title if job else '') }}" required maxlength="200" placeholder="{{ _('e.g. Senior Frontend Developer') }}">
         </div>
         <div class="field-group">
-            <label for="company">Company</label>
-            <input id="company" type="text" name="company" value="{{ request.form.get('company', '') }}" required placeholder="e.g. Orbit Studio">
+            <label for="company">{{ _('Company') }}</label>
+            <input id="company" type="text" name="company" value="{{ request.form.get('company', job.company if job else '') }}" required maxlength="200" placeholder="{{ _('e.g. Orbit Studio') }}">
         </div>
         <div class="field-group">
-            <label for="logo_url">Company logo URL (optional)</label>
-            <input id="logo_url" type="url" name="logo_url" value="{{ request.form.get('logo_url', '') }}" maxlength="2048" placeholder="https://example.com/logo.png">
+            <label for="logo_url">{{ _('Company logo URL (optional)') }}</label>
+            <input id="logo_url" type="url" name="logo_url" value="{{ request.form.get('logo_url', job.logo_url if job else '') }}" maxlength="2048" placeholder="https://example.com/logo.png">
         </div>
         <div class="field-group">
-            <label for="location">Location</label>
-            <input id="location" type="text" name="location" value="{{ request.form.get('location', '') }}" required placeholder="e.g. Remote / New York">
+            <label for="location">{{ _('Work location') }}</label>
+            <input id="location" type="text" name="location" value="{{ request.form.get('location', job.location if job else '') }}" required maxlength="200" placeholder="{{ _('e.g. Kyiv, Ukraine') }}">
         </div>
         <div class="field-group">
-            <label for="job_type">Job Type</label>
-            <input id="job_type" type="text" name="job_type" value="{{ request.form.get('job_type', '') }}" required placeholder="e.g. Full-time">
+            <label for="skills">{{ _('Skills') }}</label>
+            <input id="skills" type="text" name="skills" value="{{ request.form.get('skills', job.skills if job else '') }}" required maxlength="1000" placeholder="e.g. React · JavaScript · CSS">
         </div>
         <div class="field-group">
-            <label for="skills">Skills</label>
-            <input id="skills" type="text" name="skills" value="{{ request.form.get('skills', '') }}" required placeholder="e.g. React · JavaScript · CSS">
+            <label for="description">{{ _('Job description') }}</label>
+            <textarea id="description" name="description" maxlength="10000" rows="8" placeholder="{{ _('Describe the role, responsibilities, and what the successful candidate will bring') }}">{{ request.form.get('description', job.description if job else '') }}</textarea>
         </div>
         <div class="field-group">
-            <label for="workplace">Workplace type (optional)</label>
-            <select id="workplace" name="workplace"><option value="">Choose workplace type</option>{% for option in ['Remote', 'Hybrid', 'Office'] %}<option value="{{ option }}"{% if request.form.get('workplace') == option %} selected{% endif %}>{{ option }}</option>{% endfor %}</select>
+            <label for="workplace">{{ _('Workplace type (optional)') }}</label>
+            <select id="workplace" name="workplace"><option value="">{{ _('Choose workplace type') }}</option>{% for option in ['Remote', 'Hybrid', 'Office'] %}<option value="{{ option }}"{% if request.form.get('workplace', job.workplace if job else '') == option %} selected{% endif %}>{{ _(option) }}</option>{% endfor %}</select>
         </div>
         <div class="field-group">
-            <label for="schedule">Schedule (optional)</label>
-            <select id="schedule" name="schedule"><option value="">Choose schedule</option>{% for option in ['Full-time', 'Part-time', 'Contract', 'Internship'] %}<option value="{{ option }}"{% if request.form.get('schedule') == option %} selected{% endif %}>{{ option }}</option>{% endfor %}</select>
+            <label for="schedule">{{ _('Employment type') }}</label>
+            {% set current_employment_type = request.form.get('schedule', (job.schedule or job.job_type) if job else '') %}
+            <select id="schedule" name="schedule" required><option value="">{{ _('Choose employment type') }}</option>{% for option in ['Full-time', 'Part-time', 'Contract', 'Internship'] %}<option value="{{ option }}"{% if current_employment_type == option %} selected{% endif %}>{{ _(option) }}</option>{% endfor %}</select>
         </div>
         <div class="field-group">
-            <label for="experience">Experience (optional)</label>
-            <select id="experience" name="experience"><option value="">Choose experience level</option>{% for option in ['Entry', 'Junior', 'Mid-level', 'Senior'] %}<option value="{{ option }}"{% if request.form.get('experience') == option %} selected{% endif %}>{{ option }}</option>{% endfor %}</select>
+            <label for="experience">{{ _('Experience (optional)') }}</label>
+            <select id="experience" name="experience"><option value="">{{ _('Choose experience level') }}</option>{% for option in ['Entry', 'Junior', 'Mid-level', 'Senior'] %}<option value="{{ option }}"{% if request.form.get('experience', job.experience if job else '') == option %} selected{% endif %}>{{ _(option) }}</option>{% endfor %}</select>
         </div>
         <div class="field-group">
-            <label for="salary_min">Minimum monthly salary in USD (optional)</label>
-            <input id="salary_min" name="salary_min" type="number" min="0" max="999999999" step="1" value="{{ request.form.get('salary_min', '') }}">
+            <label for="salary_min">{{ _('Minimum monthly salary in USD') }}</label>
+            <input id="salary_min" name="salary_min" type="number" min="1" max="999999999" step="1" required value="{{ request.form.get('salary_min', job.salary_min if job and job.salary_min is not none else '') }}">
         </div>
         <div class="field-group">
-            <label for="salary_max">Maximum monthly salary in USD (optional)</label>
-            <input id="salary_max" name="salary_max" type="number" min="0" max="999999999" step="1" value="{{ request.form.get('salary_max', '') }}">
+            <label for="salary_max">{{ _('Maximum monthly salary in USD') }}</label>
+            <input id="salary_max" name="salary_max" type="number" min="1" max="999999999" step="1" required value="{{ request.form.get('salary_max', job.salary_max if job and job.salary_max is not none else '') }}">
         </div>
-        <button type="submit">Publish Job</button>
+        <p class="form-help">{{ _('For a fixed salary, enter the same amount in both fields.') }}</p>
+        <button type="submit">{{ _('Save changes') if editing else _('Publish Job') }}</button>
     </form>
-    <a href="{{ url_for('index') }}" class="back-link">← Back to Home</a>
+    <a href="{{ url_for('employer_jobs') if editing else url_for('index') }}" class="back-link">{{ _('← Back to dashboard') if editing else _('← Back to Home') }}</a>
+    </div>
+    </main>
+    {% include '_site_footer.html' %}
 </div>
 </body>
 </html>

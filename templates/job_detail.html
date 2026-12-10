@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="{{ language }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ job.title }} {{ _('at') }} {{ job.company }} — NovaWork</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="feature-page">
+  {% include '_site_header.html' %}
+  <main class="feature-content">
+    <p><a href="{{ url_for('index', view='all') }}">{{ _('← All jobs') }}</a></p>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}<p class="feature-notice {{ category }}" role="status">{{ _(message) }}</p>{% endfor %}
+    {% endwith %}
+    <article class="feature-card">
+      <p class="feature-eyebrow"><a href="{{ url_for('company_detail', company=job.company) }}">{{ job.company }}</a> · {{ job.location }}</p>
+      <h1>{{ job.title }}</h1>
+      {% if job.is_archived %}<p class="feature-notice">{{ _('This job listing is no longer accepting applications.') }}</p>{% endif %}
+      <p class="feature-meta">{{ _(job.job_type) }}{% if job.workplace %} · {{ _(job.workplace) }}{% endif %}{% if job.schedule %} · {{ _(job.schedule) }}{% endif %}{% if job.experience %} · {{ _(job.experience) }}{% endif %}</p>
+      {% if job.salary_min is not none or job.salary_max is not none %}
+      <p class="feature-salary">{% if job.salary_min is not none %}${{ job.salary_min }}{% else %}{{ _('Up to') }}{% endif %}{% if job.salary_max is not none %}{% if job.salary_min is not none %}–{% endif %} ${{ job.salary_max }}{% endif %} / {{ _('month') }}</p>
+      {% endif %}
+      {% if job.created_at %}<p class="feature-meta">{{ _('Posted') }} {{ job.created_at[:10] }}</p>{% endif %}
+      <h2>{{ _('About the role') }}</h2>
+      <div class="feature-copy">{{ job.description or _('The employer has not added a full description yet.') }}</div>
+      {% if job.skills %}
+      <h2>{{ _('Skills') }}</h2><div class="feature-tags">{% for skill in job.skills.split(',') %}{% if skill.strip() %}<span class="tag">{{ skill.strip() }}</span>{% endif %}{% endfor %}</div>
+      {% endif %}
+      <p class="feature-meta">{{ _('Posted by') }} {{ job.employer_username }}</p>
+      <div class="feature-actions">
+        {% if is_owner %}
+        <a class="feature-button" href="{{ url_for('edit_job', job_id=job.id) }}">{{ _('Edit listing') }}</a>
+        <a href="{{ url_for('employer_jobs') }}">{{ _('Manage applications') }}</a>
+        {% elif application %}
+        <p>{{ _('You applied') }} · <strong>{{ _(application.status) }}</strong></p><a class="feature-button" href="{{ url_for('conversation', conversation_id=application.conversation_id) }}">{{ _('Message employer') }}</a>
+        {% elif job.is_archived %}
+        <p>{{ _('This job listing is no longer accepting applications.') }}</p>
+        {% elif can_apply %}
+        <form data-preserve-scroll action="{{ url_for('apply_job', job_id=job.id) }}" method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <label for="cover-letter">{{ _('Cover letter (optional)') }}</label>
+          <textarea id="cover-letter" name="cover_letter" maxlength="5000" rows="5" placeholder="{{ _('Tell the employer why you’re a good fit') }}"></textarea>
+          <button class="feature-button" type="submit">{{ _('Apply for this job') }}</button>
+        </form>
+        {% elif not session.get('user_id') %}
+        <a class="feature-button" href="{{ url_for('login') }}">{{ _('Log in to apply') }}</a>
+        {% else %}
+        <p>{{ _('Switch to job seeker mode to apply using this account.') }}</p>
+        <form data-preserve-scroll action="{{ url_for('switch_account_mode') }}" method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="role" value="candidate">
+          <input type="hidden" name="next" value="{{ url_for('job_link', job_id=job.id) }}">
+          <button class="feature-button" type="submit">{{ _('Switch to job seeker mode') }}</button>
+        </form>
+        {% endif %}
+        {% if can_apply and not is_owner %}
+        <form data-preserve-scroll action="{{ url_for('unsave_job' if saved else 'save_job', job_id=job.id) }}" method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="next" value="{{ url_for('job_link', job_id=job.id) }}">
+          <button class="feature-button secondary" type="submit">{{ _('Remove saved job') if saved else _('Save this job') }}</button>
+        </form>
+        {% endif %}
+      </div>
+    </article>
+  </main>
+  {% include '_site_footer.html' %}
+</div>
+</body>
+</html>

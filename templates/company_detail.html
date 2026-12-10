@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="{{ language }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ _('Company jobs — NovaWork') }} · {{ company }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="feature-page">
+  {% include '_site_header.html' %}
+  <main class="feature-content">
+    <p><a href="{{ url_for('companies') }}">{{ _('← All companies') }}</a></p>
+    <p class="feature-eyebrow">{{ _('COMPANY PROFILE') }}</p><h1>{{ company }}</h1>
+    <p class="company-response-metric">{% if response_time_under_day %}{{ _('Typical recruiter response time') }}: {{ _('Under 1 day') }}{% elif response_time_days %}{{ _('Typical recruiter response time') }}: {{ response_time_days }} {{ _('day') if response_time_days == 1 else _('days') }}{% else %}{{ _('Response time data appears after 3 employer replies.') }}{% endif %}</p>
+    <section class="feature-card">
+      <h2>{{ _('Open roles') }}</h2>
+      {% for job in jobs %}
+      <article class="feature-list-item">
+        <div><h3><a href="{{ url_for('job_link', job_id=job.id) }}">{{ job.title }}</a></h3><p>{{ job.location }} · {{ _(job.job_type) }}{% if job.workplace %} · {{ _(job.workplace) }}{% endif %}</p></div>
+        {% if job.salary_min is not none or job.salary_max is not none %}<p class="feature-salary">{% if job.salary_min is not none %}${{ job.salary_min }}{% else %}{{ _('Up to') }}{% endif %}{% if job.salary_max is not none %}– ${{ job.salary_max }}{% endif %} / {{ _('month') }}</p>{% endif %}
+      </article>
+      {% endfor %}
+    </section>
+  </main>
+  {% include '_site_footer.html' %}
+</div>
+</body>
+</html>

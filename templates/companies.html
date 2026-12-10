@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="{{ language }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ _('Companies hiring — NovaWork') }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="feature-page">
+  {% include '_site_header.html' %}
+  <main class="feature-content">
+    <p class="feature-eyebrow">{{ _('DISCOVER YOUR NEXT TEAM') }}</p><h1>{{ _('Companies hiring') }}</h1>
+    <section class="feature-grid">
+      {% for company in companies %}
+      <article class="feature-card">
+        <p class="feature-eyebrow">{{ company.job_count }} {{ _('open job(s)') }}</p>
+        <h2><a href="{{ url_for('company_detail', company=company.company) }}">{{ company.company }}</a></h2>
+        <a href="{{ url_for('company_detail', company=company.company) }}">{{ _('Explore jobs') }} →</a>
+      </article>
+      {% else %}
+      <p class="feature-empty">{{ _('No companies have posted jobs yet.') }}</p>
+      {% endfor %}
+    </section>
+  </main>
+  {% include '_site_footer.html' %}
+</div>
+</body>
+</html>
