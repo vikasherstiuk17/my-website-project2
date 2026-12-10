@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="{{ language }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ _('Messages') }} — NovaWork</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="feature-page">
+  {% include '_site_header.html' %}
+  <main class="feature-content">
+    <div class="feature-heading"><div><p class="feature-eyebrow">{{ _('APPLICATION CHAT') }}</p><h1>{{ _('Messages') }}</h1></div></div>
+    {% if conversations %}
+    <section class="feature-card conversation-list">
+      {% for item in conversations %}
+      <a class="feature-list-item conversation-list-item" href="{{ url_for('conversation', conversation_id=item.id) }}">
+        <div>
+          <h2>{% if user.role == 'candidate' %}{{ item.company_name or item.company }}{% elif item.anonymous %}{{ _('Anonymous candidate') }}{% else %}{{ item.candidate_name or item.candidate_username }}{% endif %}</h2>
+          <p>{{ item.title }} · {{ _(item.status) }}</p>
+          <p>{{ item.last_message or _('No messages yet. Start the conversation.') }}</p>
+        </div>
+        {% if item.unread_count %}<span class="unread-count">{{ item.unread_count }} {{ _('new') }}</span>{% endif %}
+      </a>
+      {% endfor %}
+    </section>
+    {% else %}
+    <section class="feature-card"><p class="feature-empty">{{ _('Conversations become available after a candidate applies to a job.') }}</p></section>
+    {% endif %}
+  </main>
+  {% include '_site_footer.html' %}
+</div>
+</body>
+</html>

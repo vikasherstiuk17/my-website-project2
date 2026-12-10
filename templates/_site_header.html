@@ -1,0 +1,40 @@
+<header class="main-navigation">
+  <a class="novawork-logo" href="{{ url_for('index') }}" aria-label="NovaWork home">
+    <span class="brand-mark" aria-hidden="true"><svg class="brand-sparkle" viewBox="0 0 24 24" focusable="false"><path d="M12 2.5 14.6 9.4 21.5 12l-6.9 2.6L12 21.5l-2.6-6.9L2.5 12l6.9-2.6L12 2.5Z"></path><path d="M19 2v5M16.5 4.5h5"></path></svg></span>
+    <span class="brand-name">NovaWork</span>
+  </a>
+  <nav id="site-navigation-links" class="navigation-links" data-preserve-scroll-container aria-label="{{ _('Main navigation') }}">
+    <a class="navigation-item{% if request.endpoint in ['index', 'job_link'] %} active{% endif %}" data-preserve-scroll-link href="{{ url_for('index', view='all') }}"{% if request.endpoint in ['index', 'job_link'] %} aria-current="page"{% endif %}>{{ _('Jobs') }}{% if request.endpoint in ['index', 'job_link'] %}<span class="active-indicator"></span>{% endif %}</a>
+    <a class="navigation-item{% if request.endpoint in ['companies', 'company_detail'] %} active{% endif %}" href="{{ url_for('companies') }}"{% if request.endpoint in ['companies', 'company_detail'] %} aria-current="page"{% endif %}>{{ _('Companies') }}{% if request.endpoint in ['companies', 'company_detail'] %}<span class="active-indicator"></span>{% endif %}</a>
+    <a class="navigation-item{% if request.endpoint == 'salaries' %} active{% endif %}" href="{{ url_for('salaries') }}"{% if request.endpoint == 'salaries' %} aria-current="page"{% endif %}>{{ _('Salaries') }}{% if request.endpoint == 'salaries' %}<span class="active-indicator"></span>{% endif %}</a>
+    {% if session.get('role') == 'employer' %}
+    <a class="navigation-item{% if request.endpoint == 'employer_jobs' %} active{% endif %}" href="{{ url_for('employer_jobs') }}"{% if request.endpoint == 'employer_jobs' %} aria-current="page"{% endif %}>{{ _('Employer dashboard') }}{% if request.endpoint == 'employer_jobs' %}<span class="active-indicator"></span>{% endif %}</a>
+    {% else %}
+    <a class="navigation-item{% if request.endpoint in ['profile', 'edit_profile'] %} active{% endif %}" href="{{ url_for('profile') if session.get('role') == 'candidate' else url_for('login') }}"{% if request.endpoint in ['profile', 'edit_profile'] %} aria-current="page"{% endif %}>{{ _('My profile') }}{% if request.endpoint in ['profile', 'edit_profile'] %}<span class="active-indicator"></span>{% endif %}</a>
+    {% endif %}
+  </nav>
+  <nav id="site-account-actions" class="account-actions" data-preserve-scroll-container aria-label="{{ _('Account navigation') }}">
+    {% include '_language_switch.html' %}
+    <span class="separator" aria-hidden="true"></span>
+    {% if session.get('user_id') %}
+    <span class="account-user"><span class="avatar">{{ session.get('username', '')[:2]|upper }}</span><span>{{ session.get('username') }}</span></span>
+    {% if session.get('employer_enabled') or session.get('role') == 'employer' %}
+    <form class="mode-switch-form" data-preserve-scroll action="{{ url_for('switch_account_mode') }}" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="role" value="{{ 'candidate' if session.get('role') == 'employer' else 'employer' }}">
+      <button class="account-link mode-switch-button" type="submit">{{ _('Job seeker mode') if session.get('role') == 'employer' else _('Employer mode') }}</button>
+    </form>
+    {% elif session.get('role') == 'candidate' %}
+    <a class="account-link" href="{{ url_for('employer_setup') }}">{{ _('Set up employer profile') }}</a>
+    {% endif %}
+    <a class="account-link" href="{{ url_for('messages') }}">{{ _('Messages') }}</a>
+    {% if session.get('role') == 'employer' %}<a class="employer-link" href="{{ url_for('add_job') }}">{{ _('Post a Job') }}</a>{% endif %}
+    <a class="account-link" href="{{ url_for('logout') }}">{{ _('Log out') }}</a>
+    {% else %}
+    <a class="account-link" href="{{ url_for('login') }}">{{ _('Log in') }}</a>
+    <a class="employer-link" href="{{ url_for('register') }}">{{ _('Register') }}</a>
+    {% endif %}
+  </nav>
+</header>
+<script src="{{ url_for('static', filename='preserve-form-state.js') }}" defer></script>
+<script src="{{ url_for('static', filename='preserve-scroll-position.js') }}" defer></script>

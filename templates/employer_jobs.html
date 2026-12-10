@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="{{ language }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ _('Employer dashboard — NovaWork') }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="feature-page">
+  {% include '_site_header.html' %}
+  <main class="feature-content">
+    <div class="feature-heading"><div><p class="feature-eyebrow">{{ _('EMPLOYER TOOLS') }}</p><h1>{{ _('Your job listings') }}</h1></div><a class="feature-button" href="{{ url_for('add_job') }}">{{ _('Post a job') }}</a></div>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}<p class="feature-notice {{ category }}" role="status">{{ _(message) }}</p>{% endfor %}
+    {% endwith %}
+    <section class="feature-card">
+      {% for job in jobs %}
+      <article class="feature-list-item" id="job-listing-{{ job.id }}" data-preserve-scroll-target>
+        <div><h2><a href="{{ url_for('job_link', job_id=job.id) }}">{{ job.title }}</a></h2><p>{{ job.company }} · {{ job.location }} · {{ job.application_count }} {{ _('application(s)') }}</p><p class="listing-lifecycle">{% if job.is_archived %}{{ _('Archived') }}{% else %}{{ _('Active until') }} {{ job.expires_at[:10] }}{% endif %}</p></div>
+        <div class="feature-actions">
+          <a href="{{ url_for('edit_job', job_id=job.id) }}">{{ _('Edit') }}</a>
+          {% if job.is_archived %}
+          <form data-preserve-scroll action="{{ url_for('renew_job', job_id=job.id) }}" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="feature-button" type="submit">{{ _('Renew for 30 days') }}</button></form>
+          {% else %}
+          <form data-preserve-scroll action="{{ url_for('archive_job', job_id=job.id) }}" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="feature-button secondary" type="submit">{{ _('Archive listing') }}</button></form>
+          {% endif %}
+          <form data-preserve-scroll action="{{ url_for('delete_job', job_id=job.id) }}" method="post" onsubmit="return confirm('{{ _('Delete this job listing and its applications?') }}')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="feature-button danger" type="submit">{{ _('Delete') }}</button></form>
+        </div>
+      </article>
+      {% else %}
+      <p class="feature-empty">{{ _('You haven’t posted any jobs yet.') }} <a href="{{ url_for('add_job') }}">{{ _('Create your first listing.') }}</a></p>
+      {% endfor %}
+    </section>
+    <section class="feature-card">
+      <div class="application-board-heading"><h2>{{ _('Applications received') }}</h2><p>{{ _('Move candidates through each hiring stage.') }}</p></div>
+      {% if applications %}
+      <div id="application-board" class="application-board" data-preserve-scroll-container aria-label="{{ _('Applications by stage') }}">
+        {% for status in application_statuses %}
+        {% set lane_applications = applications|selectattr('status', 'equalto', status)|list %}
+        <section class="application-column" aria-label="{{ _(status) }}">
+          <header><h3>{{ _(status) }}</h3><span>{{ lane_applications|length }}</span></header>
+          <div class="application-column-body">
+            {% for application in lane_applications %}
+            <article class="application-card" id="application-{{ application.id }}" data-preserve-scroll-target>
+              <h4>{% if application.anonymous %}{{ _('Anonymous candidate') }}{% else %}{{ application.full_name or application.username }}{% endif %}</h4>
+              {% if not application.anonymous %}<p>{{ application.headline or _('Candidate') }} · {{ application.candidate_location or _('Location not set') }}</p>{% endif %}
+              <p>{{ _('Skill match') }}: <strong>{{ application.skill_match.percentage }}%</strong> ({{ application.skill_match.matched|length }}/{{ application.skill_match.required_count }})</p>
+              {% if application.skill_match.matched %}<p>{{ _('Matched skills') }}: {{ application.skill_match.matched|join(', ') }}</p>{% endif %}
+              <p><a href="{{ url_for('job_link', job_id=application.job_id) }}">{{ application.job_title }}</a></p>
+              <p><a href="{{ url_for('conversation', conversation_id=application.conversation_id) }}">{{ _('Open conversation') }}</a></p>
+              <p class="application-date">{{ _('Applied') }} {{ application.created_at[:10] }}</p>
+              {% if application.cover_letter %}<details><summary>{{ _('Read cover letter') }}</summary><blockquote>{{ application.cover_letter }}</blockquote></details>{% endif %}
+              <form action="{{ url_for('update_application_status', application_id=application.id) }}" method="post" class="feature-status-form" data-preserve-scroll>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <label for="status-{{ application.id }}">{{ _('Move to stage') }}</label>
+                <select id="status-{{ application.id }}" name="status">
+                  {% for next_status in application_statuses %}
+                  <option value="{{ next_status }}"{% if application.status == next_status %} selected{% endif %}>{{ _(next_status) }}</option>
+                  {% endfor %}
+                </select>
+                <button class="feature-button" type="submit">{{ _('Update status') }}</button>
+              </form>
+            </article>
+            {% else %}
+            <p class="application-column-empty">{{ _('No candidates here yet.') }}</p>
+            {% endfor %}
+          </div>
+        </section>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="feature-empty">{{ _('No applications received yet.') }}</p>
+      {% endif %}
+    </section>
+  </main>
+  {% include '_site_footer.html' %}
+</div>
+</body>
+</html>

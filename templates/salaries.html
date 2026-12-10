@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="{{ language }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ _('Salary insights — NovaWork') }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="feature-page">
+  {% include '_site_header.html' %}
+  <main class="feature-content">
+    <p class="feature-eyebrow">{{ _('TRANSPARENT PAY') }}</p><h1>{{ _('Salary insights') }}</h1>
+    <p class="feature-intro">{{ _('Salary ranges come from vacancies posted on NovaWork. They are indicative, not a market-wide survey.') }}</p>
+    {% if salary_data %}
+    <div class="feature-table-wrap"><table class="feature-table">
+      <thead><tr><th>{{ _('Role') }}</th><th>{{ _('Average monthly salary') }}</th><th>{{ _('Observed range') }}</th><th>{{ _('Listings') }}</th></tr></thead>
+      <tbody>{% for row in salary_data %}
+      <tr><td>{{ row.title }}</td><td>{% if row.average_salary is not none %}${{ '{:,}'.format(row.average_salary) }}{% else %}—{% endif %}</td><td>{% if row.lowest_salary is not none %}${{ '{:,}'.format(row.lowest_salary) }}{% else %}—{% endif %} – {% if row.highest_salary is not none %}${{ '{:,}'.format(row.highest_salary) }}{% else %}—{% endif %}</td><td>{{ row.job_count }}</td></tr>
+      {% endfor %}</tbody>
+    </table></div>
+    {% else %}
+    <section class="feature-card"><p class="feature-empty">{{ _('Salary insights will appear when employers add salary ranges to job listings.') }}</p><a href="{{ url_for('index', view='all') }}">{{ _('Browse jobs') }} →</a></section>
+    {% endif %}
+  </main>
+  {% include '_site_footer.html' %}
+</div>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="{{ language }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f0c1b">
+  <title>{{ _('Employer profile') }} — NovaWork</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="auth-body">
+<div class="auth-page">
+  {% include '_site_header.html' %}
+  <main class="auth-content">
+    <section class="form-container">
+      <span class="eyebrow">{{ _('Employer tools') }}</span>
+      <h2>{{ _('Employer profile') }}</h2>
+      <p class="form-help">{{ _('Create a company profile to publish jobs and manage applicants. You can still use the same account to look for work.') }}</p>
+      {% if error %}<p class="error" role="alert">{{ _(error) }}</p>{% endif %}
+      <form data-preserve-scroll method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="field-group">
+          <label for="company_name">{{ _('Company name') }}</label>
+          <input id="company_name" name="company_name" type="text" maxlength="200" required value="{{ company_name }}" autocomplete="organization">
+        </div>
+        <button type="submit">{{ _('Save employer profile') }}</button>
+      </form>
+      <a class="back-link" href="{{ url_for('index', view='all') }}">{{ _('All jobs') }}</a>
+    </section>
+  </main>
+  {% include '_site_footer.html' %}
+</div>
+</body>
+</html>

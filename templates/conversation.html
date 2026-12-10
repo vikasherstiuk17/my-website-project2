@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="{{ language }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ _('Conversation') }} — NovaWork</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="feature-page">
+  {% include '_site_header.html' %}
+  <main class="feature-content chat-content">
+    <p><a href="{{ url_for('messages') }}">← {{ _('All messages') }}</a></p>
+    <section class="feature-card chat-panel">
+      <div class="chat-heading">
+        <div>
+          <p class="feature-eyebrow">{{ details.title }}</p>
+          <h1>{% if user.role == 'employer' %}{% if details.anonymous %}{{ _('Anonymous candidate') }}{% else %}{{ details.candidate_name or details.candidate_username }}{% endif %}{% else %}{{ details.company_name or _('Employer') }}{% endif %}</h1>
+          <p>{{ details.company }} · {{ details.location }}</p>
+        </div>
+        <span class="feature-status">{{ _(details.status) }}</span>
+      </div>
+      <div id="chat-messages" class="chat-messages" data-preserve-scroll-container data-chat-messages data-last-id="{{ messages[-1].id if messages else 0 }}" data-updates-url="{{ url_for('conversation_updates', conversation_id=conversation_id) }}" aria-live="polite">
+        {% for message in messages %}
+        <article class="chat-message{% if message.sender_id == user.id %} mine{% endif %}" data-message-id="{{ message.id }}">
+          <p class="chat-sender">{% if message.sender_id == user.id %}{{ _('You') }}{% elif user.role == 'employer' and details.anonymous %}{{ _('Anonymous candidate') }}{% elif user.role == 'employer' %}{{ details.candidate_name or details.candidate_username }}{% else %}{{ details.company_name or _('Employer') }}{% endif %}</p>
+          <p class="chat-message-body">{{ message.body }}</p><time>{{ message.created_at }}</time>
+        </article>
+        {% else %}
+        <p class="feature-empty" data-chat-empty>{{ _('No messages yet. Start the conversation.') }}</p>
+        {% endfor %}
+      </div>
+      <form class="chat-compose" data-preserve-scroll action="{{ url_for('conversation', conversation_id=conversation_id) }}" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label for="message-body">{{ _('Write a message') }}</label>
+        <textarea id="message-body" name="body" maxlength="4000" rows="3" required></textarea>
+        <button class="feature-button" type="submit">{{ _('Send message') }}</button>
+      </form>
+    </section>
+  </main>
+  {% include '_site_footer.html' %}
+</div>
+<script src="{{ url_for('static', filename='conversation.js') }}" defer></script>
+</body>
+</html>

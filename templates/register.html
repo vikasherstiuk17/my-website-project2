@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{ language }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>NovaWork — Register</title>
+    <title>{{ _('NovaWork — Register') }}</title>
     <style>
         * { box-sizing: border-box; }
         body {
@@ -35,8 +35,9 @@
         h2 { margin: 0 0 2rem; font-size: 2rem; text-align: center; }
         form { display: flex; flex-direction: column; gap: 1.25rem; }
         .field-group { display: flex; flex-direction: column; gap: .4rem; text-align: left; }
+        .field-group[hidden] { display: none; }
         label { font-size: .85rem; color: #c8bed9; }
-        input {
+        input, select {
             width: 100%;
             padding: .85rem 1rem;
             border: 1px solid #6c548b;
@@ -46,7 +47,8 @@
             font: inherit;
             outline: 0;
         }
-        input:focus { border-color: #c8a9ff; outline: 2px solid #c8a9ff; }
+        input:focus, select:focus { border-color: #c8a9ff; outline: 2px solid #c8a9ff; }
+        select { color: inherit; }
         button {
             margin-top: 1rem;
             padding: .9rem;
@@ -62,26 +64,61 @@
         .error { color: #ffb8cb; margin: 0 0 1.25rem; }
         .back-link { display: block; text-align: center; margin-top: 1.5rem; color: #c8a9ff; text-decoration: none; font-size: .9rem; }
         .back-link:hover { text-decoration: underline; }
+        .language-switch { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 2px; width: fit-content; margin: 0 auto 1.5rem; padding: 3px; border: 1px solid #6c548b; border-radius: 999px; background: rgba(25, 16, 43, .85); }
+        .language-switch button { min-width: 38px; margin: 0; padding: .45rem .7rem; border: 0; border-radius: 999px; background: transparent; color: #c8bed9; font-size: .8rem; }
+        .language-switch button[aria-pressed="true"] { background: #ac7bea; color: #160c25; }
     </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
-<body>
-<div class="form-container">
-    <span class="eyebrow">Join the Universe</span>
-    <h2>Create Account</h2>
-    {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
-    <form method="POST">
+<body class="auth-body">
+<div class="auth-page">
+    {% include '_site_header.html' %}
+    <main class="auth-content">
+    <div class="form-container">
+    <span class="eyebrow">{{ _('Join the Universe') }}</span>
+    <h2>{{ _('Create Account') }}</h2>
+    {% if error %}<p class="error" role="alert">{{ _(error) }}</p>{% endif %}
+    <form data-preserve-scroll method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="field-group">
-            <label for="username">Username</label>
-            <input id="username" type="text" name="username" value="{{ request.form.get('username', '') }}" autocomplete="username" required placeholder="Enter your username">
+            <label for="username">{{ _('Username') }}</label>
+            <input id="username" type="text" name="username" value="{{ request.form.get('username', '') }}" autocomplete="username" required placeholder="{{ _('Enter your username') }}">
         </div>
         <div class="field-group">
-            <label for="password">Password</label>
-            <input id="password" type="password" name="password" autocomplete="new-password" required placeholder="Enter your password">
+            <label for="role">{{ _('I am joining as') }}</label>
+            <select id="role" name="role" required>
+                <option value="candidate"{% if request.form.get('role', 'candidate') == 'candidate' %} selected{% endif %}>{{ _('Job seeker') }}</option>
+                <option value="employer"{% if request.form.get('role') == 'employer' %} selected{% endif %}>{{ _('Employer') }}</option>
+            </select>
+            <p class="form-help">{{ _('You can use both modes with one account.') }}</p>
         </div>
-        <button type="submit">Register</button>
+        <div class="field-group" id="company-field">
+            <label for="company_name">{{ _('Company name (required for employers)') }}</label>
+            <input id="company_name" type="text" name="company_name" maxlength="200" value="{{ request.form.get('company_name', '') }}" autocomplete="organization" placeholder="{{ _('Your company name') }}">
+        </div>
+        <div class="field-group">
+            <label for="password">{{ _('Password') }}</label>
+            <input id="password" type="password" name="password" autocomplete="new-password" required placeholder="{{ _('Enter your password') }}">
+        </div>
+        <button type="submit">{{ _('Register') }}</button>
     </form>
-    <a href="{{ url_for('login') }}" class="back-link">Already have an account? Log in</a>
-    <a href="{{ url_for('index') }}" class="back-link">← Back to Home</a>
+    <a href="{{ url_for('login') }}" class="back-link">{{ _('Already have an account?') }} {{ _('Log in') }}</a>
+    <a href="{{ url_for('index') }}" class="back-link">{{ _('← Back to Home') }}</a>
+    </div>
+    </main>
+    {% include '_site_footer.html' %}
 </div>
+<script>
+    const roleSelect = document.getElementById('role');
+    const companyField = document.getElementById('company-field');
+    const companyInput = document.getElementById('company_name');
+    function syncCompanyField() {
+        const isEmployer = roleSelect.value === 'employer';
+        companyField.hidden = !isEmployer;
+        companyInput.required = isEmployer;
+    }
+    roleSelect.addEventListener('change', syncCompanyField);
+    syncCompanyField();
+</script>
 </body>
 </html>

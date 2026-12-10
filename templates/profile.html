@@ -1,112 +1,141 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{ language }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0f0c1b">
-  <title>My profile — NovaWork</title>
+  <title>{{ _('My profile — NovaWork') }}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
 <div class="profile-page">
-  <header class="main-navigation">
-    <a class="novawork-logo" href="{{ url_for('index') }}" aria-label="NovaWork home"><span class="brand-mark" aria-hidden="true"><svg class="brand-sparkle" viewBox="0 0 24 24" focusable="false"><path d="M12 2.5 14.6 9.4 21.5 12l-6.9 2.6L12 21.5l-2.6-6.9L2.5 12l6.9-2.6L12 2.5Z"></path><path d="M19 2v5M16.5 4.5h5"></path></svg></span><span class="brand-name">NovaWork</span></a>
-    <nav class="navigation-links" aria-label="Main navigation">
-      <a class="navigation-item" href="{{ url_for('index', view='all') }}">Jobs</a>
-      <span class="navigation-label">Companies</span><span class="navigation-label">Salaries</span>
-      <a class="navigation-item active" href="{{ url_for('profile') }}" aria-current="page">My profile<span class="active-indicator"></span></a>
-    </nav>
-    <nav class="account-actions" aria-label="Account navigation">
-      <span class="language">EN <span>/</span> UA</span><span class="separator"></span>
-      <a class="employer-link" href="{{ url_for('add_job') }}">Post a Job</a>
-      <span class="account-user"><span class="avatar">{{ username[:2]|upper }}</span><span>{{ username }}</span></span>
-      <a class="account-link" href="{{ url_for('logout') }}">Log out</a>
-    </nav>
-  </header>
+  {% include '_site_header.html' %}
 
   <main class="profile-content">
-    <div class="profile-heading">
-      <div><h1>Hi, {{ user.full_name or username }} <span aria-hidden="true">👋</span></h1><p>Your next career move is closer. Here’s what’s new.</p></div>
-      {% if not editing %}<a class="profile-edit-link" href="{{ url_for('edit_profile') }}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m14 5 5 5M4 20l4.3-.9L19 8.4a2.1 2.1 0 0 0-3-3L5.3 16.1 4 20Z"></path></svg>Edit profile</a>{% endif %}
-    </div>
-
     {% if editing %}
-    <section class="profile-edit-panel" aria-labelledby="edit-profile-title">
-      <div class="profile-section-heading"><div><h2 id="edit-profile-title">Edit your profile</h2><p>Share the details that help employers understand what you’re looking for.</p></div></div>
-      {% if error %}<p class="profile-form-error" role="alert">{{ error }}</p>{% endif %}
-      <form class="profile-edit-form" action="{{ url_for('edit_profile') }}" method="post">
-        <label>Full name<input name="full_name" maxlength="120" value="{{ user.full_name }}" autocomplete="name"></label>
-        <label>Professional headline<input name="headline" maxlength="160" value="{{ user.headline }}" placeholder="e.g. Full-stack Engineer"></label>
-        <label>Location<input name="location" maxlength="160" value="{{ user.location }}" placeholder="e.g. Kyiv, Ukraine"></label>
-        <label>Availability<select name="availability"><option value="">Choose availability</option><option value="Open to opportunities"{% if user.availability == 'Open to opportunities' %} selected{% endif %}>Open to opportunities</option><option value="Open to the right opportunity"{% if user.availability == 'Open to the right opportunity' %} selected{% endif %}>Open to the right opportunity</option><option value="Not looking right now"{% if user.availability == 'Not looking right now' %} selected{% endif %}>Not looking right now</option></select></label>
-        <label class="profile-form-wide">About you<textarea name="bio" maxlength="2000" rows="5" placeholder="A short introduction about your experience and goals">{{ user.bio }}</textarea></label>
-        <label class="profile-form-wide">Skills<input name="skills" maxlength="500" value="{{ user.skills }}" placeholder="Python, Flask, React"></label>
-        <label>Salary expectation<input name="salary_expectation" maxlength="80" value="{{ user.salary_expectation }}" placeholder="e.g. $5,000 / month"></label>
-        <label>Experience<input name="experience" maxlength="120" value="{{ user.experience }}" placeholder="e.g. 6 years"></label>
-        <div class="profile-form-actions"><a class="profile-cancel-link" href="{{ url_for('profile') }}">Cancel</a><button class="profile-primary-button" type="submit">Save changes</button></div>
-      </form>
-    </section>
+    <div class="profile-heading">
+      <div><h1>{{ _('Profile settings') }}</h1><p>{{ _('Share the details that help employers understand what you’re looking for.') }}</p></div>
+    </div>
     {% else %}
     {% set completeness = namespace(count=0) %}
     {% for field in [user.full_name, user.headline, user.location, user.bio, user.skills, user.salary_expectation, user.experience, user.availability] %}{% if field %}{% set completeness.count = completeness.count + 1 %}{% endif %}{% endfor %}
-    <div class="profile-layout" id="overview">
-      <aside class="profile-sidebar" aria-label="Candidate profile summary">
-        <section class="profile-card candidate-card">
-          <div class="profile-identity">
-            <div class="profile-avatar">{{ (user.full_name or username)[:2]|upper }}</div>
-            <h2>{{ user.full_name or username }}</h2>
-            <p>{{ user.headline or 'Add a professional headline' }}</p>
-            {% if user.location %}<span class="profile-location"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M19 10.2c0 5-7 11-7 11s-7-6-7-11a7 7 0 1 1 14 0Z"></path><circle cx="12" cy="10" r="2.2"></circle></svg>{{ user.location }}</span>{% endif %}
-          </div>
-          <span class="availability-status{% if not user.availability %} status-incomplete{% endif %}"><span></span>{{ user.availability or 'Add your availability' }}</span>
-          <div class="profile-completeness"><div class="completeness-label"><span>Profile completeness</span><strong>{{ (completeness.count * 100 // 8) }}%</strong></div><div class="progress-track"><span style="width: {{ completeness.count * 100 // 8 }}%"></span></div><p>{% if completeness.count == 8 %}Your profile is complete and ready to share with employers.{% else %}Add a short introduction and skills to stand out from other candidates.{% endif %}</p></div>
-          <div class="profile-skills"><h3>Your tech stack</h3>
-            {% if user.skills %}<div class="profile-skill-list">{% for skill in user.skills.split(',') %}{% if skill.strip() %}<span>{{ skill.strip() }}</span>{% endif %}{% endfor %}</div>{% else %}<p class="profile-muted">Add your skills to complete your profile.</p>{% endif %}
-          </div>
-          {% if user.bio %}<div class="profile-bio"><h3>About</h3><p>{{ user.bio }}</p></div>{% endif %}
-        </section>
-        <section class="profile-card expectations-card">
-          <h2>Your expectations</h2>
-          <p>{{ user.salary_expectation or 'Add a salary expectation' }}{% if user.experience %} · {{ user.experience }}{% endif %}</p>
-          {% if user.location %}<span class="expectation-chip">{{ user.location }}</span>{% endif %}
-          {% if user.availability %}<span class="expectation-chip">{{ user.availability }}</span>{% endif %}
-        </section>
-      </aside>
+    <section class="profile-hero" id="overview">
+      <div class="profile-avatar">{{ (user.full_name or username)[:2]|upper }}</div>
+      <div class="profile-hero-details">
+        <p class="profile-eyebrow">{{ _('Candidate profile') }}</p>
+        <h1>{{ user.full_name or username }}</h1>
+        <p class="profile-hero-headline">{{ user.headline or _('Add a professional headline') }}</p>
+        <div class="profile-hero-meta">
+          {% if user.location %}<span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M19 10.2c0 5-7 11-7 11s-7-6-7-11a7 7 0 1 1 14 0Z"></path><circle cx="12" cy="10" r="2.2"></circle></svg>{{ user.location }}</span>{% endif %}
+          {% if user.experience %}<span>{{ user.experience }}</span>{% endif %}
+        </div>
+      </div>
+      <div class="profile-hero-actions">
+        <span class="availability-status{% if not user.availability %} status-incomplete{% endif %}"><span></span>{{ _(user.availability) if user.availability else _('Add your availability') }}</span>
+        <a class="profile-edit-link" href="{{ url_for('export_resume') }}">{{ _('Download PDF resume') }}</a>
+          <a class="profile-edit-link" href="{{ url_for('edit_profile') }}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m14 5 5 5M4 20l4.3-.9L19 8.4a2.1 2.1 0 0 0-3-3L5.3 16.1 4 20Z"></path></svg>{{ _('Edit profile') }}</a>
+      </div>
+    </section>
+    <nav class="profile-tabs" aria-label="{{ _('Profile sections') }}">
+      <a class="active" href="#overview">{{ _('Overview') }}</a><a href="#saved-jobs">{{ _('Saved jobs') }} · {{ saved_jobs|length }}</a><a href="#applications">{{ _('My applications') }} · {{ applications|length }}</a><a href="#job-alerts">{{ _('Job alerts') }} · {{ alerts|length }}</a><a href="{{ url_for('messages') }}">{{ _('Messages') }}</a>
+    </nav>
+    {% endif %}
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}<p class="feature-notice {{ category }}" role="status">{{ _(message) }}</p>{% endfor %}
+    {% endwith %}
 
+    {% if editing %}
+    <section class="profile-edit-panel" aria-labelledby="edit-profile-title">
+      <div class="profile-section-heading"><div><h2 id="edit-profile-title">{{ _('Edit your profile') }}</h2><p>{{ _('Share the details that help employers understand what you’re looking for.') }}</p></div></div>
+      {% if error %}<p class="profile-form-error" role="alert">{{ _(error) }}</p>{% endif %}
+      <form class="profile-edit-form" data-preserve-scroll action="{{ url_for('edit_profile') }}" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label>{{ _('Full name') }}<input name="full_name" maxlength="120" value="{{ user.full_name }}" autocomplete="name"></label>
+        <label>{{ _('Professional headline') }}<input name="headline" maxlength="160" value="{{ user.headline }}" placeholder="{{ _('e.g. Full-stack Engineer') }}"></label>
+        <label>{{ _('Location') }}<input name="location" maxlength="160" value="{{ user.location }}" placeholder="{{ _('e.g. Kyiv, Ukraine') }}"></label>
+        <label>{{ _('Availability') }}<select name="availability"><option value="">{{ _('Choose availability') }}</option><option value="Open to opportunities"{% if user.availability == 'Open to opportunities' %} selected{% endif %}>{{ _('Open to opportunities') }}</option><option value="Open to the right opportunity"{% if user.availability == 'Open to the right opportunity' %} selected{% endif %}>{{ _('Open to the right opportunity') }}</option><option value="Not looking right now"{% if user.availability == 'Not looking right now' %} selected{% endif %}>{{ _('Not looking right now') }}</option></select></label>
+        <label class="profile-form-wide">{{ _('About you') }}<textarea name="bio" maxlength="2000" rows="5" placeholder="{{ _('A short introduction about your experience and goals') }}">{{ user.bio }}</textarea></label>
+        <label class="profile-form-wide">{{ _('Skills') }}<input name="skills" maxlength="500" value="{{ user.skills }}" placeholder="{{ _('Python, Flask, React') }}"></label>
+        <label>{{ _('Salary expectation') }}<input name="salary_expectation" maxlength="80" value="{{ user.salary_expectation }}" placeholder="{{ _('e.g. $5,000 / month') }}"></label>
+        <label>{{ _('Experience') }}<input name="experience" maxlength="120" value="{{ user.experience }}" placeholder="{{ _('e.g. 6 years') }}"></label>
+        <label class="profile-form-wide privacy-toggle"><span>{{ _('Anonymous profile') }}</span><span class="profile-empty">{{ _('Hide your name, headline, and location from employers. Skills and applications remain visible.') }}</span><input type="checkbox" name="anonymous" value="1"{% if user.anonymous %} checked{% endif %}></label>
+        <div class="profile-form-actions"><a class="profile-cancel-link" href="{{ url_for('profile') }}">{{ _('Cancel') }}</a><button class="profile-primary-button" type="submit">{{ _('Save changes') }}</button></div>
+      </form>
+    </section>
+    {% else %}
+    <div class="profile-layout">
       <div class="profile-main-column">
-        <nav class="profile-tabs" aria-label="Profile sections">
-          <a class="active" href="#overview">Overview</a><a href="#saved-jobs">Saved jobs · {{ saved_jobs|length }}</a><a href="#applications">My applications · 0</a><a href="#job-alerts">Job alerts · 0</a>
-        </nav>
+        <section class="profile-section profile-about-section" aria-labelledby="profile-about-title">
+          <div class="profile-section-heading"><div><h2 id="profile-about-title">{{ _('About') }}</h2></div><a href="{{ url_for('edit_profile') }}">{{ _('Edit profile') }}</a></div>
+          {% if user.bio %}<p class="profile-about-copy">{{ user.bio }}</p>{% else %}<p class="profile-empty">{{ _('Add a short introduction to help employers understand your goals and experience.') }}</p>{% endif %}
+        </section>
+        <section class="profile-section profile-skills-section" aria-labelledby="profile-skills-title">
+          <div class="profile-section-heading"><div><h2 id="profile-skills-title">{{ _('Skills') }}</h2></div><a href="{{ url_for('edit_profile') }}">{{ _('Edit profile') }}</a></div>
+          {% if user.skills %}<div class="profile-skill-list">{% for skill in user.skills.split(',') %}{% if skill.strip() %}<span>{{ skill.strip() }}</span>{% endif %}{% endfor %}</div>{% else %}<p class="profile-empty">{{ _('Add skills to show employers what you can bring to the role.') }}</p>{% endif %}
+        </section>
         <section class="profile-section saved-jobs-section" id="saved-jobs" aria-labelledby="saved-jobs-title">
-          <div class="profile-section-heading"><div><h2 id="saved-jobs-title">Saved for later</h2><p>{{ saved_jobs|length }} saved {{ 'job' if saved_jobs|length == 1 else 'jobs' }}</p></div><a href="{{ url_for('index', view='all') }}">All jobs <span aria-hidden="true">↗</span></a></div>
+          <div class="profile-section-heading"><div><h2 id="saved-jobs-title">{{ _('Saved for later') }}</h2><p>{{ saved_jobs|length }} {{ _('saved job') if saved_jobs|length == 1 else _('saved jobs') }}</p></div><a href="{{ url_for('index', view='all') }}">{{ _('All jobs') }} <span aria-hidden="true">↗</span></a></div>
           {% if saved_jobs %}
           <div class="profile-saved-jobs">
             {% for job in saved_jobs %}
             <article class="profile-saved-card">
-              <div class="company-row"><span class="company-mark" aria-hidden="true"><span>{{ job.company[:1]|upper }}</span>{% if job.logo_url %}<img src="{{ job.logo_url }}" alt="" onerror="this.remove()">{% endif %}</span><span class="company-information"><strong>{{ job.company }}</strong><span>{{ job.location }} · {{ job.job_type }}</span></span></div>
+              <div class="company-row"><span class="company-mark" aria-hidden="true"><span>{{ job.company[:1]|upper }}</span>{% if job.logo_url %}<img src="{{ job.logo_url }}" alt="" onerror="this.remove()">{% endif %}</span><span class="company-information"><strong>{{ job.company }}</strong><span>{{ job.location }} · {{ _(job.job_type) }}</span></span></div>
               <h3><a href="{{ url_for('index', view='all', job=job.id) }}">{{ job.title }}</a></h3>
-              <p class="saved-job-meta">{{ job.location }} · {{ job.job_type }}</p>
+              <p class="saved-job-meta">{{ job.location }} · {{ _(job.job_type) }}</p>
               <div class="profile-skill-list">{% for skill in job.skills.split(',') %}{% if skill.strip() %}<span>{{ skill.strip() }}</span>{% endif %}{% endfor %}</div>
-              <form action="{{ url_for('unsave_job', job_id=job.id) }}" method="post"><input type="hidden" name="next" value="{{ url_for('profile') }}"><button class="remove-saved-button" type="submit" aria-label="Remove {{ job.title }} from saved jobs">Remove saved job</button></form>
+              <form data-preserve-scroll action="{{ url_for('unsave_job', job_id=job.id) }}" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="next" value="{{ url_for('profile') }}"><button class="remove-saved-button" type="submit" aria-label="{{ _('Remove from saved jobs') }}">{{ _('Remove saved job') }}</button></form>
             </article>
             {% endfor %}
           </div>
-          {% else %}<p class="profile-empty" >No saved jobs yet. Browse jobs and save opportunities to come back to them later.</p>{% endif %}
+          {% else %}<p class="profile-empty">{{ _('No saved jobs yet. Browse jobs and save opportunities to come back to them later.') }}</p>{% endif %}
         </section>
 
         <section class="profile-section profile-placeholder-section" id="applications" aria-labelledby="applications-title">
-          <div class="profile-section-heading"><div><h2 id="applications-title">Your applications</h2><p>Application tracking</p></div><span class="profile-count">0</span></div>
-          <p class="profile-empty">Applications are not available yet.</p>
+          <div class="profile-section-heading"><div><h2 id="applications-title">{{ _('Your applications') }}</h2><p>{{ _('Track every application in one place.') }}</p></div><span class="profile-count">{{ applications|length }}</span></div>
+          <p class="feature-notice status-sync-notice" data-status-sync-error hidden role="status">{{ _('Live status updates are temporarily unavailable. Reconnecting…') }}</p>
+          {% for application in applications %}
+          <article class="feature-list-item">
+            <div><h3><a href="{{ url_for('job_link', job_id=application.job_id) }}">{{ application.title }}</a></h3><p>{{ application.company }} · {{ application.location }} · {{ _('Applied') }} {{ application.created_at[:10] }}</p></div>
+            <div class="candidate-application-status" data-application-id="{{ application.id }}" data-updated-label="{{ _('Updated') }}"><span class="feature-status" data-application-status>{{ _(application.status) }}</span><small data-application-updated>{{ _('Updated') }} {{ application.status_updated_at[:10] }}</small><a href="{{ url_for('conversation', conversation_id=application.conversation_id) }}">{{ _('Message employer') }}</a></div>
+          </article>
+          {% else %}<p class="profile-empty">{{ _('You haven’t applied to any jobs yet.') }} <a href="{{ url_for('index', view='all') }}">{{ _('Explore open roles.') }}</a></p>{% endfor %}
         </section>
         <section class="profile-section profile-placeholder-section" id="job-alerts" aria-labelledby="job-alerts-title">
-          <div class="profile-section-heading"><div><h2 id="job-alerts-title">Job alerts</h2><p>New opportunities matching your interests</p></div><span class="profile-count">0</span></div>
-          <p class="profile-empty">Job alerts are not available yet.</p>
+          <div class="profile-section-heading"><div><h2 id="job-alerts-title">{{ _('Job alerts') }}</h2><p>{{ _('Saved searches and their latest matching vacancies.') }}</p></div><span class="profile-count">{{ alerts|length }}</span></div>
+          {% for alert in alerts %}
+          <article class="feature-list-item">
+            <div>
+              <h3>{{ alert.query or _('Any role') }}{% if alert.location %} · {{ alert.location }}{% endif %}</h3>
+              {% for match in alert_matches[alert.id] %}<p><a href="{{ url_for('job_link', job_id=match.id) }}">{{ match.title }}</a> {{ _('at') }} {{ match.company }} · {{ match.location }}</p>
+              {% else %}<p>{{ _('No matching jobs right now.') }}</p>{% endfor %}
+            </div>
+            <form data-preserve-scroll action="{{ url_for('delete_job_alert', alert_id=alert.id) }}" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="remove-saved-button" type="submit">{{ _('Remove alert') }}</button></form>
+          </article>
+          {% else %}<p class="profile-empty">{{ _('No saved alerts yet. Save a search from the jobs page to get in-app job alerts.') }}</p>{% endfor %}
         </section>
       </div>
+      <aside class="profile-sidebar" aria-label="{{ _('Candidate profile summary') }}">
+        <section class="profile-card profile-completeness-card">
+          <div class="profile-section-heading"><div><h2>{{ _('Profile completeness') }}</h2><p>{{ _('A complete profile helps employers find you.') }}</p></div><strong>{{ (completeness.count * 100 // 8) }}%</strong></div>
+          <div class="progress-track"><span style="width: {{ completeness.count * 100 // 8 }}%"></span></div>
+          <p class="profile-completeness-hint">{% if completeness.count == 8 %}{{ _('Your profile is complete and ready to share with employers.') }}{% else %}{{ _('Add a short introduction and skills to stand out from other candidates.') }}{% endif %}</p>
+          <a class="profile-primary-button" href="{{ url_for('edit_profile') }}">{{ _('Complete your profile') }}</a>
+        </section>
+        <section class="profile-card preferences-card">
+          <div class="profile-section-heading"><div><h2>{{ _('Job preferences') }}</h2><p>{{ _('What you’re looking for next') }}</p></div></div>
+          <dl class="profile-preferences-list">
+            <div><dt>{{ _('Location') }}</dt><dd>{{ user.location or _('Not specified') }}</dd></div>
+            <div><dt>{{ _('Salary expectation') }}</dt><dd>{{ user.salary_expectation or _('Not specified') }}</dd></div>
+            <div><dt>{{ _('Experience') }}</dt><dd>{{ user.experience or _('Not specified') }}</dd></div>
+            <div><dt>{{ _('Availability') }}</dt><dd>{{ _(user.availability) if user.availability else _('Not specified') }}</dd></div>
+          </dl>
+        </section>
+      </aside>
     </div>
     {% endif %}
   </main>
-  <footer class="page-footer"><p>© 2026 NovaWork · Work that moves you forward.</p><div class="footer-links"><span>Support</span><span>Privacy</span><span>Made in Ukraine ↗</span></div></footer>
+  {% include '_site_footer.html' %}
 </div>
+<script src="{{ url_for('static', filename='application-status.js') }}" defer></script>
 </body>
 </html>
